@@ -1,0 +1,11 @@
+{
+  "after": {
+    "file": "finney-sn19-9605896-e27b8e4d4b59.json",
+    "sha256": "e27b8e4d4b59e55cc6296be4d3e8ce686432b4c3c3bf8399f67d14faa0f29d93"
+  },
+  "before": {
+    "file": "finney-sn19-9598200-53ffc5e8185e.json",
+    "sha256": "53ffc5e8185e21c936cd11052ce5b18b5ed583a9b768f2bbe1f0080d51217d25"
+  },
+  "schemaVersion": 1
+}
