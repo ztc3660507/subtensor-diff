@@ -46,6 +46,15 @@ describe('read-only API', () => {
     if (format === 'md') expect(response.body.length).toBeLessThanOrEqual(2000)
   })
 
+  it('accepts the positive override on inspect and preserves the legacy zero cutoff', async () => {
+    const { after } = await loadReplay()
+    const server = app(new SubnetService(async () => after))
+    const inspect = '/api/inspect?netuid=19&staleBlocks=0'
+    expect((await server.inject(inspect)).json().health.stale).toHaveLength(13)
+    expect((await server.inject(inspect + '&staleThresholdBlocks=7200')).json().health.stale).toHaveLength(4)
+    expect((await server.inject(inspect + '&staleThresholdBlocks=0')).statusCode).toBe(400)
+  })
+
   it('reads latest and anchored subnets with query validation and defaults to one tempo', async () => {
     const reader = vi.fn(async (network: 'finney' | 'testnet', netuid: number, h?: number) =>
       snapshot(h ?? 900, [neuron(0, { validatorPermit: true, active: true })], { network, netuid }))

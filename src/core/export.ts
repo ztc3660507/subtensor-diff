@@ -39,11 +39,21 @@ export function scoreDelta(metric: ScoreMetric, value: number | string | null) {
 
 const inlineCode = (value: string) => '`' + value + '`'
 
+function tempoCount(blocks: number, tempo: number) {
+  if (tempo === 0) return 'tempo unavailable'
+  const ratio = blocks / tempo
+  const count = Number(ratio.toFixed(4)) === ratio ? String(ratio) : blocks + '/' + tempo
+  return count + (ratio === 1 ? ' tempo' : ' tempos')
+}
+
 export function markdownReport(report: Comparison): string {
   const a = report.before.block
   const b = report.after.block
   const ha = report.health.before
   const hb = report.health.after
+  const blocks = report.thresholds.staleBlocks
+  const tempoA = tempoCount(blocks, report.before.tempo)
+  const tempoB = tempoCount(blocks, report.after.tempo)
   const metric = (key: ScoreMetric) => {
     const { up, down } = report.movers[key]
     const movers = [up[0], down[0]].filter(Boolean)
@@ -69,7 +79,8 @@ export function markdownReport(report: Comparison): string {
       + '. Stake Gini ' + fixed(ha.stakeGini) + ' → ' + fixed(hb.stakeGini)
       + '. Emission Gini ' + fixed(ha.emissionGini) + ' → ' + fixed(hb.emissionGini) + '.',
     '- Active permits ' + ha.activePermits + '/' + ha.permits + ' → ' + hb.activePermits + '/' + hb.permits
-      + '. Stale permits ' + ha.stale.length + ' → ' + hb.stale.length + ' (>' + report.thresholds.staleBlocks + ' blocks).',
+      + '. Stale permits ' + ha.stale.length + ' → ' + hb.stale.length + ' (>' + blocks + ' blocks, '
+      + (tempoA === tempoB ? tempoA : 'A: ' + tempoA + ', B: ' + tempoB) + ').',
     '- ' + action('registered', report.membership.registered) + ' / ' + action('pruned', report.membership.pruned) + '.',
     '- Effective stake (rao) increased by ' + report.stake.increaseRao + ', decreased by ' + report.stake.decreaseRao
       + ', net ' + signed(report.stake.netRao) + '.',

@@ -1,6 +1,6 @@
 import { compareSnapshots } from '../core/diff.ts'
 import { replay } from '../core/fixtures.ts'
-import type { Network, Snapshot, Thresholds } from '../core/model.ts'
+import type { Network, Snapshot, ThresholdOptions } from '../core/model.ts'
 import { readSnapshot } from '../subtensor/adapter.ts'
 
 export type SnapshotReader = typeof readSnapshot
@@ -32,7 +32,7 @@ export class SubnetService {
     return pending.snapshot
   }
 
-  async compare(network: Network, netuid: number, from: number | undefined, to: number | undefined, options: Partial<Thresholds>) {
+  async compare(network: Network, netuid: number, from: number | undefined, to: number | undefined, options: ThresholdOptions = {}) {
     if (from !== undefined && to !== undefined && from >= to) throw new RangeError('Block A must precede block B.')
     if (from !== undefined && to !== undefined) {
       const [a, b] = await Promise.all([this.inspect(network, netuid, from), this.inspect(network, netuid, to)])
@@ -44,7 +44,7 @@ export class SubnetService {
     return compareSnapshots(await this.inspect(network, netuid, start), b, options)
   }
 
-  replay(options: Partial<Thresholds>) {
+  replay(options: ThresholdOptions = {}) {
     return replay(options)
   }
 }

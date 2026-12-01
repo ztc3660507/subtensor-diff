@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { compareSnapshots } from './diff.ts'
-import type { Snapshot, Thresholds } from './model.ts'
+import type { Snapshot, ThresholdOptions } from './model.ts'
 
 export interface FixtureFile {
   file: string
@@ -42,7 +42,7 @@ export async function loadReplay() {
   return captured
 }
 
-export async function replay(options: Partial<Thresholds> = {}) {
+export async function replay(options: ThresholdOptions = {}) {
   const { before, after } = await loadReplay()
   return compareSnapshots(before, after, options)
 }

@@ -19,6 +19,7 @@ function thresholds(query: Query) {
   return validateThresholds({
     similarity: query.similarity === undefined ? DEFAULT_THRESHOLDS.similarity : decimal(query.similarity, 'Similarity'),
     staleBlocks: query.staleBlocks === undefined ? DEFAULT_THRESHOLDS.staleBlocks : integer(query.staleBlocks, 'Stale threshold'),
+    staleThresholdBlocks: optionalBlock(query.staleThresholdBlocks, 'Stale threshold'),
   })
 }
 

@@ -54,6 +54,10 @@ export interface Thresholds {
   staleBlocks: number
 }
 
+export interface ThresholdOptions extends Partial<Thresholds> {
+  staleThresholdBlocks?: number
+}
+
 export const DEFAULT_THRESHOLDS: Thresholds = { similarity: 0.99, staleBlocks: 720 }
 
 export const UNIT_MAX = 65_535
@@ -76,8 +80,14 @@ export function compareText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }
 
-export function validateThresholds(options: Partial<Thresholds> = {}): Thresholds {
+export function validateThresholds({ staleThresholdBlocks, ...options }: ThresholdOptions = {}): Thresholds {
   const thresholds = { ...DEFAULT_THRESHOLDS, ...options }
+  if (staleThresholdBlocks !== undefined) {
+    if (!Number.isSafeInteger(staleThresholdBlocks) || staleThresholdBlocks <= 0) {
+      throw new RangeError('Stale threshold must be a positive whole number.')
+    }
+    thresholds.staleBlocks = staleThresholdBlocks
+  }
   if (!Number.isFinite(thresholds.similarity) || thresholds.similarity < 0 || thresholds.similarity > 1) {
     throw new RangeError('Similarity threshold must be between 0 and 1.')
   }

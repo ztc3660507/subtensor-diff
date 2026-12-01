@@ -1,6 +1,6 @@
 import { diagnose } from './health.ts'
 import { compareText, SCORE_METRICS, validateThresholds } from './model.ts'
-import type { Neuron, ScoreMetric, Snapshot, Thresholds } from './model.ts'
+import type { Neuron, ScoreMetric, Snapshot, ThresholdOptions } from './model.ts'
 import { analyzeWeights } from './weights.ts'
 
 type LedgerStatus = 'retained' | 'registered' | 'pruned'
@@ -91,7 +91,7 @@ function meta(snapshot: Snapshot) {
   }
 }
 
-export function compareSnapshots(before: Snapshot, after: Snapshot, options: Partial<Thresholds> = {}) {
+export function compareSnapshots(before: Snapshot, after: Snapshot, options: ThresholdOptions = {}) {
   if (before.network !== after.network || before.netuid !== after.netuid || before.mechanism !== after.mechanism
     || before.block.genesisHash !== after.block.genesisHash) {
     throw new RangeError('Snapshots must belong to the same network, subnet and mechanism.')

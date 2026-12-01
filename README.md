@@ -38,7 +38,7 @@ The built entry point is `node dist/node/cli/index.js`. The package also defines
 | `GET /api/inspect` | `netuid`, optional `network`, `block`, `staleBlocks` | Finalized snapshot and health |
 | `GET /api/compare` | `netuid`, optional `network`, `from`, `to`, `similarity`, `staleBlocks`, `format` | Live comparison or download |
 
-`network` accepts `finney` (default) or `testnet`. Export formats are `json`, `md` and `csv`. The local server binds to loopback. The browser uses the same-origin API and bundled fonts.
+`network` accepts `finney` (default) or `testnet`. Each route that accepts `staleBlocks` also accepts the positive-integer override `staleThresholdBlocks`, which takes precedence when both are supplied. Export formats are `json`, `md` and `csv`. The local server binds to loopback. The browser uses the same-origin API and bundled fonts.
 
 ## Architecture
 
@@ -78,6 +78,8 @@ The replay shows **UID 93 replaced**, nine active permitted validators with reve
 
 The two [capture checksums](fixtures/manifest.json) are checked before replay. To reproduce a fresh pair in a checkout, run `npm run capture -- 19 9598200 9605896`. Capture saves new immutable snapshot files and updates the replay manifest after both files are complete.
 
+- **Stale-weight calibration.** At block B, the 720-block default flags 10/13 permits (69.3977% of permitted stake). Run `npm run subtensordiff -- replay --stale-blocks 7200 --format md` to see the four permits (2.0178%) older than one SN19 tempo, about 24 hours. [All five thresholds at both blocks](PROPOSAL.md#empirical-threshold-calibration-real-finney-subnet-19-snapshots-9598200--9605896)
+
 ## Interpretation
 
 - The UID ledger uses hotkey and registration height to keep a reused slot from mixing two identities. A two-point comparison measures changes visible at the endpoints. Activity that began and ended within the interval can fall between them.
@@ -85,6 +87,7 @@ The two [capture checksums](fixtures/manifest.json) are checked before replay. T
 - L1 is the sum of absolute target-UID differences after scaling each revealed row to a total share of 1. Raw L1 and raw u16 reallocations are also retained. A target with a changed hotkey is marked as reused.
 - The detector compares active permitted validators with nonempty revealed vectors at B. Cosine at or above the threshold adds an edge. Clusters are connected components, so membership can be transitive. Shared scoring, common targets or sparse vectors can produce similar directions. Review update timing, affected target UIDs and benchmark changes before attributing copying. [Bittensor weight-copying research](https://docs.learnbittensor.org/papers/BT_Weight_Copier-29May2024.pdf)
 - Nakamoto counts the smallest set of permitted validators holding **strictly more than 51%** of permitted effective stake. Gini includes all registered UIDs and includes zero balances. Staleness counts permitted validators with `block_height - last_update > threshold`. The default is 720 blocks. Subnet 19 has a 7,200-block tempo; tune the threshold to the operator’s expected cadence.
+- Pass `{ staleThresholdBlocks: 7200 }` to `compareSnapshots`, `diagnose`, or `replay` to override the default. The CLI accepts a positive integer for `--stale-blocks`. For a sweep, `computeStaleSensitivity(snapshot, [360, 720, 1440, 3600, 7200])` in `src/core/health.ts` returns counts, exact rao totals and the stale fraction of permitted stake. A zero stake denominator yields `null`.
 - Some RPCs discard historical state, and older runtimes can lack the required metadata APIs. Errors identify the failed read. When metagraph data loads and weight storage is unavailable, the ledger and health remain available with an explicit weight coverage notice.
 
 ## Track 2 judging criteria

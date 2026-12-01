@@ -20,7 +20,7 @@ Usage
 
 Options
   --similarity N    Active weight cosine threshold, 0 to 1 (default 0.99)
-  --stale-blocks N  Alert above N blocks since a weight update (default 720)
+  --stale-blocks N  Alert above N blocks since a weight update (positive integer, default 720)
   --format json     For inspect, return the full snapshot and health as JSON
   --help            Show usage
 
@@ -53,7 +53,7 @@ function inspectTable(snapshot: Snapshot, staleBlocks: number) {
   log('State root  ' + b.stateRoot)
   log('Endpoint    ' + b.endpoint)
   log()
-  table(['UIDs', 'Active permits', 'Inactive permits', 'Stale', 'Nakamoto', 'Stake Gini', 'Emission Gini'], [
+  table(['UIDs', 'Active permits', 'Inactive permits', 'Stale (> ' + staleBlocks + ' blocks)', 'Nakamoto', 'Stake Gini', 'Emission Gini'], [
     [health.neurons, health.activePermits + '/' + health.permits, health.inactivePermits, health.stale.length,
       health.nakamoto ?? '—', fixed(health.stakeGini), fixed(health.emissionGini)],
   ])
@@ -138,7 +138,7 @@ async function run() {
   }
   const current = validateThresholds({
     ...(values.similarity === undefined ? {} : { similarity: decimal(values.similarity, 'Similarity') }),
-    ...(values['stale-blocks'] === undefined ? {} : { staleBlocks: integer(values['stale-blocks'], 'Stale threshold') }),
+    ...(values['stale-blocks'] === undefined ? {} : { staleThresholdBlocks: integer(values['stale-blocks'], 'Stale threshold') }),
   })
   const format = values.format ?? 'table'
   if (format !== 'table' && format !== 'json' && format !== 'md' && format !== 'csv') {
